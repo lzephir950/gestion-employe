@@ -304,7 +304,24 @@ public class MainController {
 
 
         }
-    }}
+
+
+    }
+
+    @FXML
+    public void onChart() throws IOException {
+
+        FXMLLoader loader = new FXMLLoader(Main.class.getResource("/fxml/diagramme.fxml"));
+
+        try{
+          Scene scene = new Scene(loader.load());
+
+          Main.stage.setScene(scene);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+}
 
 
 

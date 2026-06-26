@@ -27,7 +27,9 @@ public class Main extends  Application{
     public void start(Stage stage) throws Exception {
 
         DatabaseConnection.initDatabase();
+        DatabaseConnection.initAbsence();
         DatabaseConnection.initUser();
+
 
 
         Main.stage = stage; // fenêtre
@@ -35,7 +37,6 @@ public class Main extends  Application{
         Scene scene = new Scene(loader.load()); //création d'une scene et stockage fichier fxml stocké dans loader
         stage.setTitle("Gestion des employés");
         stage.setScene(scene);//affichage de la scene
-        stage.setMaximized(true);
         stage.show();
 
 

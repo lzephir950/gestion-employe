@@ -1,11 +1,15 @@
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\app\Main.java
+C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\AbsenceController.java
+C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\AddAbsenceController.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\AddEmployeController.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\AuthentificationController.java
+C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\ChartController.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\EditEmployeController.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\FicheEmployeController.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\controller\MainController.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\dao\Employerepository.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\database\DatabaseConnection.java
+C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\model\Absence.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\model\Employe.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\model\User.java
 C:\Users\Ludmi\Documents\Java\gestion-employe2\src\main\java\ludmi\projet\services\Employeservice.java

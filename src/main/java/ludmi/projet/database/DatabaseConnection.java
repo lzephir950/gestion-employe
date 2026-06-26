@@ -2,10 +2,18 @@ package ludmi.projet.database;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.chart.PieChart;
+import ludmi.projet.model.Absence;
 import ludmi.projet.model.Employe;
 import ludmi.projet.model.User;
+
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.*;
 import java.time.LocalDate;
+
+import static java.util.Objects.hash;
 
 public class DatabaseConnection {
 
@@ -24,7 +32,7 @@ public class DatabaseConnection {
                nom TEXT,
                poste TEXT,
                departement TEXT,
-               salaire REAL,
+               salaire REAL
               
                )
                """;
@@ -38,9 +46,49 @@ public class DatabaseConnection {
 
     }
 
+    public static void initAbsence(){
+        String sqlAbsence = """
+                 
+                 CREATE TABLE IF NOT EXISTS absence(
+                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                 employe_id INTEGER,
+                 date_debut TEXT,
+                 date_fin TEXT,
+                 motif TEXT,
+                 FOREIGN KEY (employe_id) REFERENCES employe(id)
+                 )
+                 
+                 """;
+
+        try(Connection conn = getConnection();
+            Statement stmt = conn.createStatement()) {
+            stmt.execute(sqlAbsence);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        } ;
+
+    }
+    public static String sha256(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashBytes = digest.digest(input.getBytes());
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hashBytes) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) {
+                    hexString.append('0');
+                }
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e); // Handle exception appropriately in production code
+        }
+    }
+
     public static void initUser(){
 
-        String sql = """
+        String createTableSql = """
                 
                 CREATE TABLE IF NOT EXISTS user(
                 
@@ -50,16 +98,28 @@ public class DatabaseConnection {
                 
                 )
                 """;
-        String sqll = "INSERT OR IGNORE INTO user (user, password) VALUES ('admin', 'admin10')";
+        String password = "admin10";
+        String hash = sha256(password);
+        String insertSql = "INSERT OR IGNORE INTO user (user, password) VALUES (?,?)";
 
         try (Connection conn = getConnection();
         Statement stmt = conn.createStatement()) {
-            stmt.execute(sql);
-            stmt.execute(sqll);
+
+            stmt.execute(createTableSql);
+
+            try( PreparedStatement ps = conn.prepareStatement(insertSql)) {
+
+                ps.setString(1, "admin");
+                ps.setString(2, hash);
+                ps.executeUpdate();
+            }
+
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
+
+
 
 
     /**
@@ -182,6 +242,56 @@ public class DatabaseConnection {
         return liste;
     }
 
+    public static Employe getSelectEmploye(int id) {
+        String sql = "SELECT * from employe WHERE id = ?";
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+        ) {
+
+            stmt.setInt(1, id);
+            ResultSet res = stmt.executeQuery();
+
+            if (res.next()) {
+                return new Employe(
+                        res.getInt("id"),
+                        res.getString("nom"),
+                        res.getString("prenom"),
+                        res.getString("poste"),
+                        res.getString("departement"),
+                        res.getDouble("salaire"),
+                        res.getString("contrat"),
+                        LocalDate.parse(res.getString("dateRecrutement")),
+                        res.getString("image"),
+                        res.getString("civilite")
+                );
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
+
+    public static ObservableList<Absence> getAllSelectAbsence(int employeId){
+        ObservableList<Absence> liste = FXCollections.observableArrayList();
+
+        try(Connection conn = getConnection();
+            Statement stmt = conn.createStatement();
+        ) {
+            ResultSet res = stmt.executeQuery("SELECT * from absence WHERE employe_id = " + employeId);
+
+            while(res.next()){
+                Employe employe = getSelectEmploye(res.getInt("employe_id"));
+                Absence absence = new Absence(res.getInt("id"), employe, LocalDate.parse(res.getString("date_debut")), LocalDate.parse(res.getString("date_fin")), res.getString("motif"));
+                liste.add(absence);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return liste;
+    }
+
     public static ObservableList<Employe> getSelect(String recherche, String departement){
 
         ObservableList<Employe> list = FXCollections.observableArrayList();
@@ -299,6 +409,7 @@ public class DatabaseConnection {
     //}
 
     public static boolean connexionUser(String user, String password){
+
         String sql = "SELECT * FROM user WHERE user = ? AND password = ?";
 
         try(
@@ -307,7 +418,7 @@ public class DatabaseConnection {
                 ) {
 
             stmt.setString(1, user);
-            stmt.setString(2, password);
+            stmt.setString(2, sha256(password));
 
             ResultSet res = stmt.executeQuery();
 
@@ -317,6 +428,53 @@ public class DatabaseConnection {
             throw new RuntimeException(e);
         }
     }
+
+    public static ObservableList<PieChart.Data> getSelectData(){
+
+        ObservableList<PieChart.Data> list = FXCollections.observableArrayList();
+
+        try(Connection conn = getConnection();
+        Statement stmt = conn.createStatement()){
+
+            ResultSet res = stmt.executeQuery("SELECT civilite, COUNT(civilite) AS total FROM employe GROUP BY civilite");
+
+            while(res.next()){
+                PieChart.Data em = new PieChart.Data(res.getString("civilite"), res.getInt("total"));
+                list.add(em);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return list;
+
+    }
+
+    /**
+     * Methode addAbsence() ajout d'un employé
+     * @param absence
+     */
+    public static void addAbsence(Absence absence){
+
+        String sql = "INSERT INTO absence (employe_id, date_debut, date_fin, motif) VALUES (?,?,?,?)";
+
+        try(Connection conn = getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql)){
+            {
+                stmt.setInt(1, absence.getEmploye().getId());
+                stmt.setString(2, absence.getDateDebut().toString());
+                stmt.setString(3, absence.getDateFin().toString());
+                stmt.setString(4, absence.getMotif());
+                stmt.executeUpdate();
+
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
 
 
 }

@@ -4,9 +4,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Pane;
 import javafx.stage.FileChooser;
-import javafx.stage.Stage;
 import ludmi.projet.app.Main;
 import ludmi.projet.database.DatabaseConnection;
 import ludmi.projet.model.Employe;
@@ -32,6 +30,7 @@ public class FicheEmployeController extends Component {
     @FXML TextField tfDatePickerRecrutementRead;
     @FXML ImageView viewImg;
     @FXML TextField tfCivilite;
+    @FXML
 
     public MainController mainController;
     private Employe selectEm;
@@ -116,7 +115,22 @@ public class FicheEmployeController extends Component {
         }
     }
 
+    @FXML
+    public void onAbsence() {
+        FXMLLoader loader = new FXMLLoader(Main.class.getResource("/fxml/absence.fxml"));
+        try {
+            Scene scene = new Scene(loader.load());
+
+            //J'appelle le controller AddEmploye
+            AbsenceController absenceController = loader.getController();
+            //Je lui défini le controller Main
+            absenceController.setMainController(this.mainController);
+            absenceController.setEmploye(selectEm);
 
 
-
+            Main.stage.setScene(scene);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

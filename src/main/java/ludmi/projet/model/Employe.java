@@ -1,11 +1,7 @@
 package ludmi.projet.model;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableArray;
-import javafx.collections.ObservableList;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 public class Employe {
 

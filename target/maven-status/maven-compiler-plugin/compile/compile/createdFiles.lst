@@ -1,7 +1,11 @@
 ludmi\projet\model\User.class
 ludmi\projet\controller\MainController.class
 ludmi\projet\controller\EditEmployeController.class
+ludmi\projet\model\Absence.class
+ludmi\projet\controller\AbsenceController.class
 ludmi\projet\controller\AddEmployeController.class
+ludmi\projet\controller\ChartController.class
+ludmi\projet\controller\AddAbsenceController.class
 ludmi\projet\database\DatabaseConnection.class
 ludmi\projet\controller\AuthentificationController.class
 ludmi\projet\controller\FicheEmployeController.class

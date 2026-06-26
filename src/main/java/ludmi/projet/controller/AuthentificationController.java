@@ -27,7 +27,7 @@ public class AuthentificationController {
 
 
     public void initialize(){
-        User user = new User(0, "admin01", "ludmilla25");
+
 
     }
 
@@ -49,7 +49,11 @@ public class AuthentificationController {
             }
         }
 
+
+
+
         if(DatabaseConnection.connexionUser(tfUser.getText(), tfPassword.getText())){
+
             FXMLLoader loader = new FXMLLoader(Main.class.getResource("/fxml/main.fxml"));
 
             try{
